@@ -1,52 +1,16 @@
-import { z } from 'zod';
 import type { DatasphereRequestor } from '../../../types/requestor';
 import type { AsyncResult } from '../../../types/result';
 import { ok, err } from '../../../types/result';
-import { safeJsonParse } from '../../utils/json';
 import { debug } from '../../utils/logging';
+import { resolveObjectIds } from './resolveObjectIds';
 
 const POLL_INTERVAL_MS = 10_000;
 const MAX_POLL_ATTEMPTS = 60;
-
-const DesignObjectsSchema = z.object({
-    results: z.array(z.object({
-        space_id: z.string(),
-        id: z.string(),
-        name: z.string(),
-    }).passthrough()),
-});
+const OPERATION = 'pollForObjectGuids';
 
 interface PollResult {
     objectIds: string[];
     foundNames: string[];
-}
-
-async function fetchDesignObjects(
-    requestor: DatasphereRequestor,
-    spaceName: string,
-    targetNames: Set<string>,
-): AsyncResult<Map<string, string>> {
-    const [response, reqErr] = await requestor.request({
-        method: 'GET',
-        path: `/deepsea/repository/${spaceName}/designObjects`,
-        headers: { 'Accept': 'application/json' },
-    });
-
-    if (reqErr) return err(reqErr);
-    if (!response) return err(new Error('pollForObjectGuids: No response from designObjects'));
-
-    const body = await response.text();
-    if (!response.ok) return err(new Error(`pollForObjectGuids: HTTP ${response.status} — ${body.substring(0, 500)}`));
-
-    const [parsed, parseErr] = safeJsonParse(body, DesignObjectsSchema);
-    if (parseErr) return err(new Error(`pollForObjectGuids: parse failed — ${parseErr.message}`));
-
-    const found = new Map<string, string>();
-    for (const obj of parsed.results) {
-        if (targetNames.has(obj.name)) found.set(obj.name, obj.id);
-    }
-
-    return ok(found);
 }
 
 function sleep(ms: number): Promise<void> {
@@ -66,7 +30,7 @@ export async function pollForObjectGuids(
     for (let attempt = 1; attempt <= MAX_POLL_ATTEMPTS; attempt++) {
         await sleep(POLL_INTERVAL_MS);
 
-        const [found, fetchErr] = await fetchDesignObjects(requestor, spaceName, targetNames);
+        const [found, fetchErr] = await resolveObjectIds(requestor, spaceName, targetNames, OPERATION);
         if (fetchErr) return err(fetchErr);
 
         const pct = Math.round((found.size / targetCount) * 100);
@@ -80,7 +44,7 @@ export async function pollForObjectGuids(
     }
 
     // Timed out — do a final check to report what's missing
-    const [lastCheck] = await fetchDesignObjects(requestor, spaceName, targetNames);
+    const [lastCheck] = await resolveObjectIds(requestor, spaceName, targetNames, OPERATION);
     const foundSet = lastCheck ? new Set(lastCheck.keys()) : new Set<string>();
     const missing = definitionNames.filter(n => !foundSet.has(n));
 

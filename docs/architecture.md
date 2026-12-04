@@ -41,7 +41,7 @@ src/
 │   │   ├── task-chain/      # read, delete
 │   │   ├── data-access-control/  # list, read, create, update, delete
 │   │   ├── writeParams.ts   # saveAnyway/allowMissingDependencies/deploy query of a save
-│   │   ├── import/      # resolveSpaceId, importCsn, deployObjects
+│   │   ├── import/      # resolveSpaceId, importCsn, deployObjects, deploySavedObjects, resolveObjectIds
 │   │   └── navigator/   # listObjects, listFolders, searchObjects, previewData, getViewColumns
 │   └── index.ts
 ├── ina/                 # [EXPERIMENTAL] INA protocol for analytic model queries
@@ -117,6 +117,7 @@ if (error) {
 | -------------------------- | ------ | ----------------------------------------------------------------------------------------------------------- |
 | import                     | POST   | `/deepsea/repository/{space}/objects/`                                                                      |
 | deploy                     | POST   | `/dwaas-core/deploy/{space}/objects`                                                                        |
+| resolve object IDs         | GET    | `/deepsea/repository/{space}/designObjects`                                                                 |
 | read                       | GET    | `/dwaas-core/api/v1/spaces/{space}/{endpoint}/{name}`                                                       |
 | delete                     | DELETE | `/dwaas-core/api/v1/spaces/{space}/{endpoint}/{name}?deleteAnyway=true\|false`                              |
 | list data access controls  | GET    | `/dwaas-core/api/v1/spaces/{space}/dataaccesscontrols?select=technicalName&top=&skip=`                      |

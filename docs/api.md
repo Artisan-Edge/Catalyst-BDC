@@ -43,6 +43,7 @@ interface BdcConfig {
 | ------------------------- | -------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `login`                   | `() => AsyncResult<OAuthTokens>`                         | Native OAuth browser flow. Returns tokens.                                                                                                                           |
 | `importCsn`               | `(csn) => AsyncResult<ImportCsnResult>`                  | Imports a CSN (single or multi-definition) via `/deepsea/` API, then deploys.                                                                                        |
+| `deployObjects`           | `(technicalNames) => AsyncResult<DeploySavedObjectsResult>` | Deploys saved objects by name without saving them again (`'deploy-objects'`). Lock refusal: `DeployLockedError`, `code` `DEPLOY_LOCKED`.                             |
 | `readAnalyticModel`       | `(objectName) => AsyncResult<string>`                    | Reads an analytic model definition via GET.                                                                                                                          |
 | `readView`                | `(objectName) => AsyncResult<string>`                    | Reads a view definition via GET.                                                                                                                                     |
 | `readLocalTable`          | `(objectName) => AsyncResult<string>`                    | Reads a local table definition via GET.                                                                                                                              |
@@ -86,7 +87,13 @@ Controls are not imported through `importCsn`. They use the documented `/dwaas-c
 
 `DeleteOptions` has `deleteAnyway`. It defaults to `false` for controls and `true` for views and task chains, which keeps their old behaviour. All three option types are exported from the package entry.
 
-`client.capabilities` lists what a build can do that a caller cannot tell from a method's presence (`CLIENT_CAPABILITIES`, exported). `'task-chain-delete-options'` (v0.6.0): `deleteTaskChain` honours `{ deleteAnyway }`; an older build ignores the options and forces the delete. `'task-schedules'`: the schedule and task run methods below.
+`client.capabilities` lists what a build can do that a caller cannot tell from a method's presence (`CLIENT_CAPABILITIES`, exported). `'task-chain-delete-options'` (v0.6.0): `deleteTaskChain` honours `{ deleteAnyway }`; an older build ignores the options and forces the delete. `'task-schedules'`: the schedule and task run methods below. `'deploy-objects'` (v0.8.0): `deployObjects(technicalNames)`.
+
+### Deploying saved objects
+
+`deployObjects(technicalNames)` asks Datasphere to deploy objects already saved in the space, as the Data Builder's Deploy does, without importing them again. It resolves the names to object IDs through `GET /deepsea/repository/{space}/designObjects`, the lookup `importCsn` uses after a background import, then sends the deploy `importCsn` sends after its save (`POST /dwaas-core/deploy/{space}/objects`). A name the space does not hold deploys nothing and returns an error naming it. Like `importCsn`, it returns once Datasphere accepted the request, returning `{ names, objectIds }`; the deployment runs on and its outcome shows in the objects' status (`listObjects`).
+
+Use it for an object at "Changes to Deploy" whose content is already saved: importing identical content again does not start a deployment (measured on a tenant). A deploy refused because another deployment holds a required object ("... is using the required artifact ... Re-try after some time.") is returned as a `DeployLockedError` with `code` `'DEPLOY_LOCKED'` (both exported), from `deployObjects` and from `importCsn`'s deploy alike; the message is the same as before. Datasphere does not retry such a deploy. Whether the deploy request itself or only a later notification reports the lock was not established on a tenant.
 
 ```typescript
 const csn = JSON.parse(

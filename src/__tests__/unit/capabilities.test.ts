@@ -8,6 +8,7 @@ describe('client capabilities', () => {
         expect(error).toBeNull();
         expect(client?.capabilities).toContain('task-chain-delete-options');
         expect(client?.capabilities).toContain('task-schedules');
-        expect(CLIENT_CAPABILITIES).toEqual(['task-chain-delete-options', 'task-schedules']);
+        expect(client?.capabilities).toContain('deploy-objects');
+        expect(CLIENT_CAPABILITIES).toEqual(['task-chain-delete-options', 'task-schedules', 'deploy-objects']);
     });
 });
