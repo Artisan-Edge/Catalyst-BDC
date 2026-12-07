@@ -9,6 +9,7 @@ import type { OAuthTokens } from '../core/auth/oauth';
 import type { RunReplicationFlowResult } from '../core/operations/replication-flow/run';
 import type { RunTransformationFlowResult } from '../core/operations/transformation-flow/run';
 import type { ImportCsnResult } from '../core/operations/import/importCsn';
+import type { DeploySavedObjectsResult } from '../core/operations/import/deploySavedObjects';
 import type { SearchResult } from '../core/operations/navigator/searchObjects';
 import type { DataPreviewOptions, DataPreviewResult } from '../core/operations/navigator/previewData';
 import type { ViewColumn } from '../core/operations/navigator/getViewColumns';
@@ -36,7 +37,8 @@ export interface CsrfCache {
 // What this build can do that an older one cannot tell by a method's presence (callers test for a name):
 // 'task-chain-delete-options' = deleteTaskChain honours { deleteAnyway } (an older build ignores it and forces)
 // 'task-schedules' = schedules (list, create, delete), the task consent, task chain runs and their logs, the user name
-export const CLIENT_CAPABILITIES = ['task-chain-delete-options', 'task-schedules'] as const;
+// 'deploy-objects' = deployObjects: deploy saved objects by name without importing them again
+export const CLIENT_CAPABILITIES = ['task-chain-delete-options', 'task-schedules', 'deploy-objects'] as const;
 export type ClientCapability = (typeof CLIENT_CAPABILITIES)[number];
 
 export interface BdcClient {
@@ -91,6 +93,10 @@ export interface BdcClient {
 
     // Import (multi-definition CSN via /deepsea/ API)
     importCsn(csn: CsnFile): AsyncResult<ImportCsnResult>;
+    // Deploy objects already saved in the space, by technical name, without saving them again (the deploy importCsn
+    // sends after its save). An error with code DEPLOY_LOCKED (DeployLockedError) when another deployment holds a
+    // required object
+    deployObjects(technicalNames: string[]): AsyncResult<DeploySavedObjectsResult>;
 
     // Generic
     objectExists(objectType: DatasphereObjectTypeName, technicalName: string): AsyncResult<boolean>;

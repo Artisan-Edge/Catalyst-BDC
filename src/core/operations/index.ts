@@ -31,8 +31,8 @@ export { readView, deleteView } from './sql-view';
 export { listDataAccessControls, readDataAccessControl, createDataAccessControl, updateDataAccessControl, deleteDataAccessControl } from './data-access-control';
 
 // Import (multi-definition CSN via /deepsea/ API)
-export { resolveSpaceId, importCsn, deployObjects } from './import';
-export type { ImportCsnResult } from './import';
+export { resolveSpaceId, importCsn, deployObjects, deploySavedObjects, resolveObjectIds, DeployLockedError, DEPLOY_LOCKED } from './import';
+export type { ImportCsnResult, DeploySavedObjectsResult } from './import';
 
 // Navigator
 export { listObjects, listFolders, searchObjects } from './navigator';

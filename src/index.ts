@@ -29,8 +29,8 @@ export { checkResponse } from './core/http/checkResponse';
 export { buildDatasphereUrl } from './core/http/buildDatasphereUrl';
 
 // Import (multi-definition CSN via /deepsea/ API)
-export { resolveSpaceId, importCsn, deployObjects, pollForObjectGuids } from './core/operations/import';
-export type { ImportCsnResult } from './core/operations/import';
+export { resolveSpaceId, importCsn, deployObjects, deploySavedObjects, resolveObjectIds, pollForObjectGuids, DeployLockedError, DEPLOY_LOCKED } from './core/operations/import';
+export type { ImportCsnResult, DeploySavedObjectsResult } from './core/operations/import';
 
 // Navigator
 export { listObjects, listFolders, searchObjects } from './core/operations';

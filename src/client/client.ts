@@ -58,6 +58,7 @@ import { getViewColumns as coreGetViewColumns } from '../core/operations/navigat
 import { resolveSpaceId as coreResolveSpaceId } from '../core/operations/import/resolveSpaceId';
 import { importCsn as coreImportCsn } from '../core/operations/import/importCsn';
 import { deployObjects as coreDeployObjects } from '../core/operations/import/deployObjects';
+import { deploySavedObjects as coreDeploySavedObjects, type DeploySavedObjectsResult } from '../core/operations/import/deploySavedObjects';
 import { pollForObjectGuids as corePollForObjectGuids } from '../core/operations/import/pollForObjectGuids';
 import { fetchCsrf } from '../core/http/fetchCsrf';
 import { debug } from '../core/utils/logging';
@@ -306,6 +307,12 @@ export class BdcClientImpl implements BdcClient {
         }
 
         return ok({ ...importResult, objectIds });
+    }
+
+    async deployObjects(technicalNames: string[]): AsyncResult<DeploySavedObjectsResult> {
+        const [spaceId, spaceIdErr] = await this.sharedSpaceId();
+        if (spaceIdErr) return err(spaceIdErr);
+        return coreDeploySavedObjects(this.requestor, this.config.space, spaceId, technicalNames);
     }
 
     // Generic
